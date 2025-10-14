@@ -2,12 +2,14 @@ package com.sobolev.spring.rediscache;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.redis.repository.configuration.EnableRedisRepositories;
 
 @SpringBootApplication
+@EnableRedisRepositories
 public class RedisCacheApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(RedisCacheApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(RedisCacheApplication.class, args);
+    }
 
 }
