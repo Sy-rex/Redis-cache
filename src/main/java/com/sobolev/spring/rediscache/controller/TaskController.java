@@ -102,4 +102,10 @@ public class TaskController {
         List<TaskResponse> responses = taskService.getTasksByUserAndStatus(userId, status);
         return ResponseEntity.ok(responses);
     }
+
+    @DeleteMapping("/cache/user/{userId}")
+    public ResponseEntity<Void> evictUserTaskCache(@PathVariable String userId){
+        taskService.evictUserTaskCache(userId);
+        return ResponseEntity.noContent().build();
+    }
 }

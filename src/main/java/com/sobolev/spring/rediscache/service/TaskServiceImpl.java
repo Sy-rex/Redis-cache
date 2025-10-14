@@ -53,7 +53,13 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    @Cacheable(value = "tasks", key = "#id")
+    @Caching(
+            put = @CachePut(value = "tasks", key = "#result.id"),
+            evict = {
+                    @CacheEvict(value = "user_tasks", allEntries = true),
+                    @CacheEvict(value = "tasks_by_status", allEntries = true)
+            }
+    )
     public TaskResponse createTask(CreateTaskRequest request) {
         log.info("Creating new task: {}", request.getTitle());
 
@@ -104,6 +110,11 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Caching(evict = {
+            @CacheEvict(value = "tasks", key = "#id"),
+            @CacheEvict(value = "user_tasks", allEntries = true),
+            @CacheEvict(value = "tasks_by_status", allEntries = true)
+    })
     public void deleteTask(String id) {
         log.info("Deleting task: {}", id);
 
@@ -134,7 +145,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    @Cacheable(value = "task_by_status", key = "#status.name()")
+    @Cacheable(value = "tasks_by_status", key = "#status.name()")
     public List<TaskResponse> getTasksByStatus(TaskStatus status) {
         log.info("Fetching tasks for status: {}", status);
         return taskMapper.toResponseList(taskRepository.findByStatus(status));
@@ -214,6 +225,10 @@ public class TaskServiceImpl implements TaskService {
     }
 
     private void updateTaskCounters(){
+        if (Boolean.FALSE.equals(redisTemplate.hasKey(TASK_COUNT_KEY))){
+            long count = taskRepository.count();
+            valueOperations.set(TASK_COUNT_KEY, count);
+        }
         redisTemplate.opsForValue().increment(TASK_COUNT_KEY);
     }
 
